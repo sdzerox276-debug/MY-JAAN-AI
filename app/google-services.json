@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "178009989360",
+    "project_id": "danika-memory",
+    "storage_bucket": "danika-memory.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:178009989360:android:6604f78fdc4caab49fa235",
+        "android_client_info": {
+          "package_name": "com.myjaan.ai"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAA24_6rFH1MUtJHydEkuIbU_1iFWlAcic"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
