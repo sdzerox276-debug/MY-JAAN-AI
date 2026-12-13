@@ -130,11 +130,25 @@ class MainActivity : Activity() {
                             "Jaan, mujhe dobara batao ❤️"
                         )
                 } else {
-                    reply = "Jaan, abhi AI server mein problem hai. Thodi der baad try karo ❤️"
+                    val errorJson = try {
+                        JSONObject(responseText)
+                    } catch (e: Exception) {
+                        JSONObject()
+                    }
+
+                    val details = errorJson.optString(
+                        "details",
+                        errorJson.optString(
+                            "error",
+                            responseText.ifBlank { "Unknown error" }
+                        )
+                    )
+
+                    reply = "Server Error $status: $details"
                 }
 
             } catch (e: Exception) {
-                reply = "Jaan, internet connection check karo ❤️"
+                reply = "Connection Error: ${e.message}"
             }
 
             runOnUiThread {
