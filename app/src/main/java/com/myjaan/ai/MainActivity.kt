@@ -10,6 +10,9 @@ import android.view.Gravity
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.widget.*
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
 
 class MainActivity : Activity() {
 
@@ -20,6 +23,11 @@ class MainActivity : Activity() {
     private val pink = Color.rgb(238, 35, 91)
     private val gold = Color.rgb(226, 190, 145)
     private val white = Color.WHITE
+
+    private lateinit var messages: LinearLayout
+    private lateinit var scroll: ScrollView
+    private lateinit var send: TextView
+    private lateinit var input: EditText
 
     private fun dp(v: Int): Int =
         (v * resources.displayMetrics.density).toInt()
@@ -46,10 +54,116 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun addBubble(message: String, mine: Boolean) {
+        val messageText = TextView(this).apply {
+            text = message
+            textSize = 15f
+            setTextColor(white)
+            setPadding(dp(15), dp(11), dp(15), dp(11))
+            maxWidth = dp(290)
+            background = rounded(
+                if (mine) red else bubble,
+                19
+            )
+        }
+
+        val line = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = if (mine) Gravity.END else Gravity.START
+            setPadding(0, dp(5), 0, dp(5))
+            addView(messageText)
+        }
+
+        messages.addView(line)
+
+        scroll.post {
+            scroll.fullScroll(ScrollView.FOCUS_DOWN)
+        }
+    }
+
+    private fun askGemini(message: String) {
+        Thread {
+            var reply: String
+
+            try {
+                val connection = URL(
+                    "https://my-jaan-ai.najsbsahsush.workers.dev/"
+                ).openConnection() as HttpURLConnection
+
+                connection.requestMethod = "POST"
+                connection.connectTimeout = 20000
+                connection.readTimeout = 30000
+                connection.doOutput = true
+
+                connection.setRequestProperty(
+                    "Content-Type",
+                    "application/json"
+                )
+
+                val requestBody = JSONObject()
+                    .put("message", message)
+                    .toString()
+
+                connection.outputStream.use {
+                    it.write(requestBody.toByteArray(Charsets.UTF_8))
+                }
+
+                val status = connection.responseCode
+
+                val responseStream =
+                    if (status in 200..299) {
+                        connection.inputStream
+                    } else {
+                        connection.errorStream
+                    }
+
+                val responseText = responseStream
+                    ?.bufferedReader()
+                    ?.use { it.readText() } ?: ""
+
+                connection.disconnect()
+
+                if (status in 200..299) {
+                    reply = JSONObject(responseText)
+                        .optString(
+                            "reply",
+                            "Jaan, mujhe dobara batao ❤️"
+                        )
+                } else {
+                    reply = "Jaan, abhi AI server mein problem hai. Thodi der baad try karo ❤️"
+                }
+
+            } catch (e: Exception) {
+                reply = "Jaan, internet connection check karo ❤️"
+            }
+
+            runOnUiThread {
+                addBubble(reply, false)
+                send.isEnabled = true
+                send.alpha = 1f
+            }
+        }.start()
+    }
+
+    private fun sendMessage() {
+        val message = input.text.toString().trim()
+
+        if (message.isNotEmpty()) {
+            addBubble(message, true)
+            input.text.clear()
+
+            addBubble("Jaan, tumhare liye soch rahi hoon... ❤️", false)
+
+            send.isEnabled = false
+            send.alpha = 0.5f
+
+            askGemini(message)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // FIX STATUS BAR OVERLAP
         window.statusBarColor = Color.rgb(25, 12, 21)
         window.navigationBarColor = bg
 
@@ -75,8 +189,7 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(25, 12, 21))
         }
 
-        val logo = makeText("❤️", 27f, white)
-        header.addView(logo)
+        header.addView(makeText("❤️", 27f, white))
 
         val titleBox = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -98,7 +211,6 @@ class MainActivity : Activity() {
 
         val settings = makeText("⚙", 25f, gold)
         settings.gravity = Gravity.CENTER
-
         settings.setOnClickListener {
             Toast.makeText(
                 this,
@@ -160,44 +272,17 @@ class MainActivity : Activity() {
         )
 
         // CHAT AREA
-        val scroll = ScrollView(this).apply {
+        scroll = ScrollView(this).apply {
             isFillViewport = true
             clipToPadding = false
         }
 
-        val messages = LinearLayout(this).apply {
+        messages = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(13), dp(12), dp(13), dp(12))
         }
 
         scroll.addView(messages)
-
-        fun addBubble(message: String, mine: Boolean) {
-            val messageText = TextView(this).apply {
-                text = message
-                textSize = 15f
-                setTextColor(white)
-                setPadding(dp(15), dp(11), dp(15), dp(11))
-                maxWidth = dp(290)
-                background = rounded(
-                    if (mine) red else bubble,
-                    19
-                )
-            }
-
-            val line = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = if (mine) Gravity.END else Gravity.START
-                setPadding(0, dp(5), 0, dp(5))
-                addView(messageText)
-            }
-
-            messages.addView(line)
-
-            scroll.post {
-                scroll.fullScroll(ScrollView.FOCUS_DOWN)
-            }
-        }
 
         val today = makeText("TODAY", 11f, gold, true)
         today.gravity = Gravity.CENTER
@@ -220,7 +305,7 @@ class MainActivity : Activity() {
             setPadding(dp(10), dp(8), dp(10), dp(8))
         }
 
-        val input = EditText(this).apply {
+        input = EditText(this).apply {
             hint = "Message your Jaan..."
             textSize = 14f
             setTextColor(white)
@@ -256,7 +341,7 @@ class MainActivity : Activity() {
             LinearLayout.LayoutParams(dp(42), dp(50))
         )
 
-        val send = TextView(this).apply {
+        send = TextView(this).apply {
             text = "➤"
             textSize = 23f
             gravity = Gravity.CENTER
@@ -270,20 +355,6 @@ class MainActivity : Activity() {
                 setMargins(dp(5), 0, 0, 0)
             }
         )
-
-        fun sendMessage() {
-            val message = input.text.toString().trim()
-
-            if (message.isNotEmpty()) {
-                addBubble(message, true)
-                input.text.clear()
-
-                addBubble(
-                    "Aww Jaan ❤️ Main tumhari baat sun rahi hoon! 🥰",
-                    false
-                )
-            }
-        }
 
         send.setOnClickListener {
             sendMessage()
@@ -316,13 +387,15 @@ class MainActivity : Activity() {
             }
 
             val iconText = makeText(
-                icon, 21f,
+                icon,
+                21f,
                 if (active) pink else Color.LTGRAY
             )
             iconText.gravity = Gravity.CENTER
 
             val labelText = makeText(
-                label, 10f,
+                label,
+                10f,
                 if (active) pink else Color.LTGRAY
             )
             labelText.gravity = Gravity.CENTER
