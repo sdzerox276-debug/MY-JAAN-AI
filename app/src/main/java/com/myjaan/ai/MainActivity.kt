@@ -17,7 +17,7 @@ class MainActivity : Activity() {
     private val card = Color.rgb(31, 23, 31)
     private val bubble = Color.rgb(53, 38, 49)
     private val red = Color.rgb(174, 22, 69)
-    private val pink = Color.rgb(238, 54, 105)
+    private val pink = Color.rgb(238, 35, 91)
     private val gold = Color.rgb(226, 190, 145)
     private val white = Color.WHITE
 
@@ -49,8 +49,14 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // FIX STATUS BAR OVERLAP
         window.statusBarColor = Color.rgb(25, 12, 21)
         window.navigationBarColor = bg
+
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            window.setDecorFitsSystemWindows(true)
+        }
+
         window.setSoftInputMode(
             WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
         )
@@ -58,6 +64,7 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(bg)
+            fitsSystemWindows = true
         }
 
         // HEADER
@@ -68,14 +75,18 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(25, 12, 21))
         }
 
-        header.addView(makeText("❤️", 27f, white))
+        val logo = makeText("❤️", 27f, white)
+        header.addView(logo)
 
         val titleBox = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(10), 0, 0, 0)
         }
 
-        titleBox.addView(makeText("My Jaan AI", 20f, white, true))
+        titleBox.addView(
+            makeText("My Jaan AI", 20f, white, true)
+        )
+
         titleBox.addView(
             makeText("● Online", 12f, Color.rgb(90, 220, 135))
         )
@@ -87,6 +98,7 @@ class MainActivity : Activity() {
 
         val settings = makeText("⚙", 25f, gold)
         settings.gravity = Gravity.CENTER
+
         settings.setOnClickListener {
             Toast.makeText(
                 this,
@@ -98,7 +110,7 @@ class MainActivity : Activity() {
         header.addView(settings)
         root.addView(header)
 
-        // GIRLFRIEND PROFILE CARD
+        // PROFILE CARD
         val profile = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -115,7 +127,7 @@ class MainActivity : Activity() {
 
         profile.addView(
             avatar,
-            LinearLayout.LayoutParams(dp(100), dp(110))
+            LinearLayout.LayoutParams(dp(95), dp(100))
         )
 
         val profileText = LinearLayout(this).apply {
@@ -126,18 +138,14 @@ class MainActivity : Activity() {
         profileText.addView(
             makeText("Hello Jaan! 🥰", 21f, white, true)
         )
+
         profileText.addView(
             makeText("Your AI Companion", 13f, gold)
         )
 
-        val smallGap = TextView(this).apply {
-            text = "Always here for you ❤️"
-            textSize = 12f
-            setTextColor(Color.LTGRAY)
-            setPadding(0, dp(7), 0, 0)
-        }
-
-        profileText.addView(smallGap)
+        profileText.addView(
+            makeText("Always here for you ❤️", 12f, Color.LTGRAY)
+        )
 
         profile.addView(
             profileText,
@@ -233,6 +241,7 @@ class MainActivity : Activity() {
             textSize = 21f
             gravity = Gravity.CENTER
             setTextColor(gold)
+
             setOnClickListener {
                 Toast.makeText(
                     this@MainActivity,
@@ -269,7 +278,6 @@ class MainActivity : Activity() {
                 addBubble(message, true)
                 input.text.clear()
 
-                // Temporary demo reply
                 addBubble(
                     "Aww Jaan ❤️ Main tumhari baat sun rahi hoon! 🥰",
                     false
