@@ -24,10 +24,7 @@ class MainActivity : Activity() {
     private fun dp(v: Int): Int =
         (v * resources.displayMetrics.density).toInt()
 
-    private fun rounded(
-        color: Int,
-        radius: Int
-    ): GradientDrawable {
+    private fun rounded(color: Int, radius: Int): GradientDrawable {
         return GradientDrawable().apply {
             setColor(color)
             cornerRadius = dp(radius).toFloat()
@@ -63,7 +60,7 @@ class MainActivity : Activity() {
             setBackgroundColor(bg)
         }
 
-        // TOP HEADER
+        // HEADER
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -71,18 +68,14 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(25, 12, 21))
         }
 
-        val logo = makeText("❤️", 27f, white)
-        header.addView(logo)
+        header.addView(makeText("❤️", 27f, white))
 
         val titleBox = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(10), 0, 0, 0)
         }
 
-        titleBox.addView(
-            makeText("My Jaan AI", 20f, white, true)
-        )
-
+        titleBox.addView(makeText("My Jaan AI", 20f, white, true))
         titleBox.addView(
             makeText("● Online", 12f, Color.rgb(90, 220, 135))
         )
@@ -133,7 +126,6 @@ class MainActivity : Activity() {
         profileText.addView(
             makeText("Hello Jaan! 🥰", 21f, white, true)
         )
-
         profileText.addView(
             makeText("Your AI Companion", 13f, gold)
         )
@@ -159,7 +151,7 @@ class MainActivity : Activity() {
             }
         )
 
-        // CHAT MESSAGES
+        // CHAT AREA
         val scroll = ScrollView(this).apply {
             isFillViewport = true
             clipToPadding = false
@@ -173,14 +165,12 @@ class MainActivity : Activity() {
         scroll.addView(messages)
 
         fun addBubble(message: String, mine: Boolean) {
-
             val messageText = TextView(this).apply {
                 text = message
                 textSize = 15f
                 setTextColor(white)
                 setPadding(dp(15), dp(11), dp(15), dp(11))
                 maxWidth = dp(290)
-
                 background = rounded(
                     if (mine) red else bubble,
                     19
@@ -227,7 +217,7 @@ class MainActivity : Activity() {
             textSize = 14f
             setTextColor(white)
             setHintTextColor(Color.LTGRAY)
-            singleLine = true
+            setSingleLine(true)
             imeOptions = EditorInfo.IME_ACTION_SEND
             setPadding(dp(15), 0, dp(10), 0)
             background = rounded(card, 30)
@@ -279,7 +269,7 @@ class MainActivity : Activity() {
                 addBubble(message, true)
                 input.text.clear()
 
-                // Temporary demo reply.
+                // Temporary demo reply
                 addBubble(
                     "Aww Jaan ❤️ Main tumhari baat sun rahi hoon! 🥰",
                     false
@@ -318,15 +308,13 @@ class MainActivity : Activity() {
             }
 
             val iconText = makeText(
-                icon,
-                21f,
+                icon, 21f,
                 if (active) pink else Color.LTGRAY
             )
             iconText.gravity = Gravity.CENTER
 
             val labelText = makeText(
-                label,
-                10f,
+                label, 10f,
                 if (active) pink else Color.LTGRAY
             )
             labelText.gravity = Gravity.CENTER
